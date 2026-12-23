@@ -78,5 +78,7 @@ int main(int argc, char **argv)
           const auto m = pa.getTransform(); ok(ed.zoom.zoomedSection() == i && m.mat00 > 1.7f, "it comes closer: " + juce::String(m.mat00, 2)); ok(e->getLocalBounds().toFloat().expanded(1).contains(sec[(size_t)i].area.transformedBy(m)), "all of it is in the window"); png(*e, "zoom" + juce::String(i)); }
       ok(found == 13, "every part belongs to a section"); ed.zoom.zoomTo(-1); ed.sharp(); play({}, 1.5); ok(std::abs(pa.getTransform().mat00 - 1.0f) < .001f, "and back"); }
     e->setSize(750, 480); ed.sharp(); play({}, .1); png(*e, "small"); e->setSize(2400, 1536); ed.sharp(); play(one({ on(41), on(57), on(65) }), 1); png(*e, "large");
-    e.reset(); std::cout << (bad ? "FAILED " : "all well ") << bad << "\n"; return bad ? 1 : 0;
+    /* the window closes under a held pipe and a held knob: the tone ends, the knob is let go */
+    { run(12, one({ off(41), off(57), off(65) })); p.touch(60); run(.5, {}); ok(p.speaks(60), "a pipe is held"); e.reset(); run(14, {}); ok(p.awake() == 0 && !p.speaks(60), "closing the window ends a clicked pipe"); }
+    std::cout << (bad ? "FAILED " : "all well ") << bad << "\n"; return bad ? 1 : 0;
 }

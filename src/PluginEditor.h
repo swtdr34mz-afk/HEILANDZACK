@@ -16,6 +16,7 @@ class Control : public juce::Component      /* a knob */
 {
 public:
     Control(Panel &p, int param);
+    ~Control() override;
     void paint(juce::Graphics &) override;
     bool hitTest(int, int) override;
     void mouseDown(const juce::MouseEvent &) override;

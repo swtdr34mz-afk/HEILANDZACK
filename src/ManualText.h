@@ -18,7 +18,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "BREATH", "A carpet of bass and air under calm, dark flutes. Made for slow, deep chords." },
     { 'R', "WARM", "Soft flutes and stopped pipes. Round, quiet, close." },
     { 'R', "CHORALE", "Principals, the voice an organ is known for. Clear enough to sing to." },
-    { 'R', "DEEP", "Everything an octave lower. For low, long notes." },
+    { 'R', "DEEP", "Big, low pipes under soft flutes. For low, long notes." },
     { 'R', "FULL", "All of it, trumpets and mixture included. Mind the neighbours." },
     { 'S', "Pipes", "" },
     { 'R', "BASS", "The lowest key you hold, up to D4, plays the pedal by itself. No feet needed. The knob makes it louder or softer." },
@@ -36,7 +36,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Sustain pedal", "Works. A real organ has none. Don't tell anyone." },
     { 'S', "The engine", "" },
     { 'R', "The pipes", "Up to 40 overtones each, with the attack, unrest and wind measured on real pipes" },
-    { 'R', "The church", "It stands still, and every pipe is voiced in it, as an organ builder does" },
+    { 'R', "The church", "In BREATH every single pipe is voiced in it, as an organ builder does" },
     { 'R', "Method", "No samples" },
     { 'P', "HEILANDZACK by swtdr34mz. The pipes were measured on free recordings from the GrandOrgue community; the credits are in the README.", "" },
     { 0, nullptr, nullptr }

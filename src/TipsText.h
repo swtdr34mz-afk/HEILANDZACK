@@ -9,7 +9,7 @@ static const swtd::TipText kTips[] = {
     { "BREATH", u8"A carpet of bass and air under calm, dark flutes. Made for slow, deep chords." },
     { "WARM", u8"Soft flutes and stopped pipes. Round, quiet, close." },
     { "CHORALE", u8"Principals, the voice an organ is known for. Clear enough to sing to." },
-    { "DEEP", u8"Everything an octave lower. For low, long notes." },
+    { "DEEP", u8"Big, low pipes under soft flutes. For low, long notes." },
     { "FULL", u8"All of it, trumpets and mixture included. Mind the neighbours." },
     { "BASS", u8"The pedal: the lowest key you hold, up to D4, plays the big pipes by itself. Louder or softer, 9 dB each way." },
     { "SHINE", u8"Dark to the left, bright to the right. In the middle the pipes are as they were voiced." },

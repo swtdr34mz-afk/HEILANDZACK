@@ -15,7 +15,7 @@ const Colour AMBER(0xffffbe5c), INK(0xffffd68c);      /* one light for everythin
 constexpr int YK = 818, FRAMES = 96, KNOB = 140, STOP = 150;
 constexpr int rowK[8] = { BASS, SHINE, WIND, TREM, MIX, SIZE, SWELL, VOL };
 int col(int i) { return juce::roundToInt(50 + 1400.0 / 13 * (i + 0.5)); }
-const juce::Rectangle<int> WINDOW(50, 44, 1400, 576), DISPLAY(1139, 645, 302, 32), PREV(1139, 645, 34, 32), NEXT(1407, 645, 34, 32), SAVE(1357, 645, 50, 32), NAME(1173, 645, 184, 32);
+const juce::Rectangle<int> WINDOW(50, 44, 1400, 576), DISPLAY(1127, 645, 302, 32), PREV(1127, 645, 34, 32), NEXT(1395, 645, 34, 32), SAVE(1345, 645, 50, 32), NAME(1161, 645, 184, 32);
 /* a square picture made for the screen's pixels, put exactly on them (while the window is being resized it only stretches) */
 void exact(juce::Graphics &g, const juce::Image &im, const juce::Component &c)
 {
@@ -36,8 +36,8 @@ void Control::wear(int size)
       const float a = r.nextFloat() * 6.28f, d = cap * (0.25f + 0.4f * r.nextFloat()), mx = c + d * std::cos(a), my = c + d * std::sin(a), m = cap * (0.45f + 0.35f * r.nextFloat());
       g.setGradientFill(juce::ColourGradient(Colour(0xff8a7a66).withAlpha(0.05f + 0.07f * r.nextFloat()), mx, my, Colour(0x008a7a66), mx + m, my, true)); g.fillEllipse(mx - m, my - m, 2 * m, 2 * m);
       for (int i = 3 + r.nextInt(5); i > 0; i--) { const float b = r.nextFloat() * 6.28f, e = cap * 0.9f * r.nextFloat(), x = c + e * std::cos(b), y = c + e * std::sin(b), w = r.nextFloat() * 6.28f, l = cap * (0.15f + 0.5f * r.nextFloat()); g.setColour((r.nextInt(3) ? juce::Colours::white : juce::Colours::black).withAlpha(0.05f + 0.10f * r.nextFloat())); g.drawLine(x, y, x + l * std::cos(w), y + l * std::sin(w), 0.55f * s); } }
-    for (int i = 4 + r.nextInt(7); i > 0; i--) { const float b = r.nextFloat() * 6.28f + turn, e = (37.0f + 5 * r.nextFloat()) * s, q = (0.35f + 0.4f * r.nextFloat()) * s; g.setColour(Colour(0xffb8ab98).withAlpha(0.16f + 0.2f * r.nextFloat())); g.fillEllipse(c + e * std::cos(b) - q, c + e * std::sin(b) - q, 2 * q, 2 * q); }
 }
+Control::~Control() { if (open) swtd::gestureEnd(panel.proc.param(param)); }      /* the window closed under a held knob */
 void Control::paint(juce::Graphics &g)
 {
     auto *pr = panel.proc.param(param); const float n = pr->getValue();
@@ -124,7 +124,7 @@ int Nave::who(juce::Point<int> p) const
     const auto &q = PIPES[a[(size_t)juce::jlimit(0, (int)a.size() - 1, p.x * (int)a.size() / getWidth())]]; const float x = (float)p.x * 1400 / (float)getWidth(), y = (float)p.y * 576 / (float)getHeight(); return y > q.top - 4 && y < q.foot && std::abs(x - q.x) < q.r + 2 ? q.key : -1;
 }
 void Nave::mouseMove(const juce::MouseEvent &e) { setMouseCursor(who(e.getPosition()) >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor); }
-void Nave::touch(juce::Point<int> p) { const int k = who(p); if (k == held) return; held = k; panel.proc.touch(k); if (k >= 0) panel.say(juce::MidiMessage::getMidiNoteName(k, true, true, 3), 900); }
+void Nave::touch(juce::Point<int> p) { const int k = who(p); if (k == held) return; held = k; panel.proc.touch(k); if (k >= 0) panel.say(juce::MidiMessage::getMidiNoteName(k, true, true, 4), 900); }
 void Nave::mouseDown(const juce::MouseEvent &e) { if (!e.mods.isPopupMenu()) touch(e.getPosition()); }
 void Nave::mouseDrag(const juce::MouseEvent &e) { if (!e.mods.isPopupMenu()) touch(e.getPosition()); }
 void Nave::mouseUp(const juce::MouseEvent &) { held = -1; panel.proc.touch(-1); }
@@ -173,7 +173,7 @@ Panel::Panel(HeilandzackProcessor &p) : proc(p), window(*this)
     window.setBounds(WINDOW); addAndMakeVisible(window);
     for (int i = 0; i < NSOUNDS; i++) { auto *q = stops.add(new Stop(*this, i)); q->setBounds(col(i) + 7 - STOP / 2, YK + 7 - STOP / 2, STOP, STOP); addAndMakeVisible(q); }
     for (int i = 0; i < 8; i++) { auto *q = controls.add(new Control(*this, rowK[i])); q->setBounds(col(i + NSOUNDS) + 7 - KNOB / 2, YK + 7 - KNOB / 2, KNOB, KNOB); addAndMakeVisible(q); }
-    help.withManual(kManual, "HEILANDZACK"); help.setBounds(246, 647, 28, 28); addAndMakeVisible(help); kofi.setBounds(281, 647, 28, 28); addAndMakeVisible(kofi);
+    help.withManual(kManual, "HEILANDZACK"); help.setBounds(243, 647, 28, 28); addAndMakeVisible(help); kofi.setBounds(277, 647, 28, 28); addAndMakeVisible(kofi);
     tag = pics::load("swtdr34mztag_png");
     entry.setBounds(NAME.reduced(2, 2)); entry.setFont(juce::Font(juce::FontOptions(face)).withHeight(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", AMBER.withAlpha(0.4f));
     entry.setColour(juce::TextEditor::backgroundColourId, Colour(0xff17100a)); entry.setColour(juce::TextEditor::outlineColourId, AMBER.withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, AMBER); entry.setColour(juce::TextEditor::textColourId, INK); entry.setColour(juce::TextEditor::highlightColourId, AMBER.withAlpha(0.35f)); entry.setColour(juce::TextEditor::highlightedTextColourId, juce::Colours::white);
@@ -314,7 +314,7 @@ HeilandzackEditor::HeilandzackEditor(HeilandzackProcessor &p) : AudioProcessorEd
         card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<HeilandzackEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
     }
 }
-HeilandzackEditor::~HeilandzackEditor() { stopTimer(); if (proc.uiScale > 0.1) winsize::remember(proc.uiScale); }
+HeilandzackEditor::~HeilandzackEditor() { stopTimer(); proc.touch(-1); if (proc.uiScale > 0.1) winsize::remember(proc.uiScale); }
 double HeilandzackEditor::wanted() const
 {
     double screen = 1; if (auto *d = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds())) screen = d->scale;

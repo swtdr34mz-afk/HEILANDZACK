@@ -1,7 +1,7 @@
 # HANDOFF - HEILANDZACK (church organ, all computed, no samples)
 
-**State 23.12.2026:** sound approved ("unfassbar gut"): BREATH as in the example "Tiefe Akkorde", WIND in the middle, is INIT. The plugin is built (JUCE 8, from PUSTEKUCHEN): branch `plugin`, PR with the labels `test` and `hold` (Windows only). Not heard in a real DAW yet, WARM/CHORALE/DEEP/FULL not judged inside the plugin.
-**Next:** answer to the test version -> corrections -> label `hold` off = release 1.0 ([major] is in CHANGES.md). Before that: homepage card (200..255 characters, own idea), manual on the homepage (texts are in `src/ManualText.h`, `src/TipsText.h`), Discord thumbnail.
+**State 23.12.2026:** released as 1.0. The sound is approved ("unfassbar gut"): BREATH, WIND in the middle, is INIT.
+**Next:** nothing planned. Homepage: card, `manuals/heilandzack/` (words in `tools/manuals/content.py` there; keep `src/TipsText.h` and `src/ManualText.h` the same).
 
 **Decided:** as simple as NACHTEULE / PUSTEKUCHEN: five stops, eight knobs. No real organ builder's name anywhere. ANGELS is not in the plugin (too much of a synthesizer). BREATH and WARM are approved: never change them; prove it with `tools/render.cpp` before and after (difference below -120 dB).
 
