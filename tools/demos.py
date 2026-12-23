@@ -38,12 +38,12 @@ S['4 DEEP'] = (4, song([
  'F3:4 E3:4 | D3:4 C3:4 | Bb2:4 A2:4 | A2:8 | D3:4 D3:4 | E3:4 F3:4 | G3:4 E3:4 | F#3:8', 'D2:4 A2:4 | Bb2:4 F2:4 | G2:4 D2:4 | A2:8 | D2:4 Bb2:4 | C2:4 F2:4 | G2:4 A2:4 | D2:8'], 66, gap=.10))
 # slow, deep chords, nothing else: what was heard in the church
 S['6 BREATH - tiefe Akkorde'] = (1, song([
- 'E4:6 | D4:6 | C4:6 | D4:6 | F4:6 | E4:6 | D4:6 | E4:8', 'B3:6 | B3:6 | A3:6 | A3:6 | A3:6 | B3:6 | A3:4 G3:2 | G3:8',
- 'G3:6 | F#3:6 | E3:6 | F#3:6 | D3:6 | G3:6 | F#3:4 D3:2 | E3:8', 'E3:6 | D3:6 | C3:6 | D3:6 | C3:4 D3:2 | E3:6 | C3:4 B2:2 | C3:8', 'E2:6 | B2:6 | A2:6 | D2:6 | F2:6 | E2:6 | D2:4 G2:2 | C2:8'], 60, gap=.14))
+ 'G4:6 | F4:6 | E4:6 | F#4:6 | A4:6 | G4:6 | F4:6 | E4:8', 'E4:6 | D4:6 | C4:6 | D4:6 | F4:6 | E4:6 | D4:4 B3:2 | C4:8',
+ 'B3:6 | B3:6 | A3:6 | A3:6 | C4:6 | B3:6 | A3:4 G3:2 | G3:8', 'E2:6 | B2:6 | A2:6 | D2:6 | F2:6 | E2:6 | D2:4 G2:2 | C2:8'], 60, gap=.14))
 S['7 BREATH - Stille Nacht'] = (1, S['1 WARM - Stille Nacht'][1])
 # one long breath in the bass, the hands barely move: is the bass a carpet?
 S['8 BREATH - Bass-Teppich'] = (1, song([
- 'C4:8 | C4:8 | Bb3:8 | A3:8 | Ab3:8 | G3:8 | G3:12', 'G3:8 | F3:8 | F3:8 | F3:8 | Eb3:8 | Eb3:4 D3:4 | Eb3:12', 'Eb3:8 | D3:8 | D3:8 | C3:8 | C3:8 | C3:4 B2:4 | C3:12', 'C2:8 | Bb2:8 | G2:8 | F2:8 | Ab2:8 | G2:8 | C2:12'], 72, gap=.12))
+ 'C4:8 | C4:8 | Bb3:8 | A3:8 | Ab3:8 | G3:8 | G3:12', 'G4:8 | F4:8 | D4:8 | C4:8 | C4:8 | C4:4 B3:4 | C4:12', 'Eb4:8 | D4:8 | G4:8 | F4:8 | Eb4:8 | D4:8 | Eb4:12', 'C2:8 | Bb2:8 | G2:8 | F2:8 | Ab2:8 | G2:8 | C2:12'], 72, gap=.12))
 def toccata():
     o = []; t = .1
     def run(txt, d, last=None, octs=(0, -12), v=.9):
@@ -73,6 +73,6 @@ for name, (i, ev) in S.items():
         t, l, k, v = ev[j]; ev[j] = (t, max(.05, min(l, nxt.get(k, 1e9) - t - .07)), k, v); nxt[k] = t
     open('/tmp/s.txt', 'w').write(''.join('%f %f %d %f\n' % e for e in ev)); print(subprocess.run([R, str(i), '/tmp/s.txt', '/tmp/s.f32', '6.5'], capture_output=True, text=True).stdout.strip())
     x = np.fromfile('/tmp/s.f32', np.float32).reshape(-1, 2); raw = np.abs(x).max(); np.save('/tmp/%d.npy' % i, x)
-    x = x / raw * .84; f = int(48000 * 1.5); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
+    y0 = subprocess.run(['ffmpeg', '-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=(x / raw * .5).astype(np.float32).tobytes(), capture_output=True).stderr.decode(); lu = float(y0.split('Integrated loudness:')[1].split('I:')[1].split('LUFS')[0]); x = x / raw * min(.89, .5 * 10 ** ((-18 - lu) / 20)); f = int(48000 * 1.5); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
     out = '%s/HEILANDZACK %s.mp3' % (O, name); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', '-', '-b:a', '256k', out], input=x.astype(np.float32).tobytes(), check=True)
     print(name, 'raw peak %.2f' % raw, 'sec %.0f' % (len(x) / 48000), subprocess.run(['ffmpeg', '-i', out, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('Integrated loudness:')[1].split('\n')[1].strip())
