@@ -1,7 +1,7 @@
 # HANDOFF - HEILANDZACK (pipe organ, all computed, no samples)
 
 **State 23.12.2026:** engine with six sounds, panel designed and rendered (docs/panel.jpg, docs/panel-idle.jpg). No plugin yet.
-**Listening round 1:** WARM approved, never change it. CHORALE approved. FULL "like an organ in a church, cool". ANGELS too much of a synthesizer, DEEP rumbled: both rebuilt. New: BREATH, between WARM and PUSTEKUCHEN's ENSEMBLE, slow deep chords with audible air. Round 2 sent (ANGELS, DEEP, BREATH).
+**Listening round 1:** WARM approved, never change it. CHORALE approved. FULL "like an organ in a church, cool". ANGELS too much of a synthesizer, DEEP rumbled: both rebuilt. New: BREATH, between WARM and PUSTEKUCHEN's ENSEMBLE, slow deep chords with audible air. Round 2: too much air, top notes stressful; wanted: a bass like a carpet (even, organic, warm, round, closed), realistic, mix-ready. Round 3 sent: BREATH rebuilt.
 **Next:** answers on round 2 and the look, which sounds stay (the panel has five drawstops, there are six sounds), then the plugin (base: PUSTEKUCHEN).
 
 **Decided:** as simple as NACHTEULE / PUSTEKUCHEN / FLUEGELSCHLAG: one sound, few knobs, no console full of stops. Name fixed. No name of a real organ builder in the plugin or on the homepage. Stop list as inspiration: a South German organ, baroque and romantic, 2 manuals, 32 stops.
@@ -10,7 +10,12 @@
 - The pedal plays the lowest held key by itself (up to D4). Sustain pedal works. The wind sags when many pipes speak.
 - Single pipes compared with the recordings: build-up and overtones mostly within a few dB (trumpet less exact).
 
-- Air: `Sound::air` blows noise through each pipe (`Pipe::tube`). BREATH is matched to ENSEMBLE by measurement: noise in bands 250 Hz..8 kHz within about 6 dB (-40 -36 -29 -32 -42 -51 dB below the tone).
+- `Sound::noble = 1` is the new way (only BREATH so far; the others can follow once it is approved):
+  - the room is computed: `tools/room.py` (image sources in a plain nave, 32 x 15 x 11 m, organ on the back gallery, listener at the altar 23.5 m away) -> `dsp/nave.inc`; late sound 3.1 s, shorter towards the top. Theory: 1 % direct, 30 % early, 69 % late.
+  - every pipe is voiced in the room (`voiceRoom`, `Pipe::voiced`): bass keys even within 2 dB, 1 dB for the lowest two octaves.
+  - steady wind, finely nicked speech, less detuning, the hands make room for the pedal (`taper`), slow levelling of the bass (`glue`).
+  - air sits low as in real pipes (125..500 Hz) and falls towards the top. Real pipes were played in the same computed room and compared band by band. Air above 1 kHz is what sounded stressful.
+- Before calling a sound finished compare its balance with WARM and with PUSTEKUCHEN's ENSEMBLE on the same music: BREATH lies between them.
 - Nothing below 30 Hz speaks, a high-pass at 27 Hz stands behind the church.
 
 **Open:** output level (raw peaks up to 4.9, needs a fixed gain and the Guard from PUSTEKUCHEN), swell and tremulant are in the engine but not heard yet, trumpet, 44.1/96 kHz tests, share-alike licence of `pipes.inc` against the plugin's licence.

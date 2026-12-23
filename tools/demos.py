@@ -41,6 +41,9 @@ S['6 BREATH - tiefe Akkorde'] = (1, song([
  'E4:6 | D4:6 | C4:6 | D4:6 | F4:6 | E4:6 | D4:6 | E4:8', 'B3:6 | B3:6 | A3:6 | A3:6 | A3:6 | B3:6 | A3:4 G3:2 | G3:8',
  'G3:6 | F#3:6 | E3:6 | F#3:6 | D3:6 | G3:6 | F#3:4 D3:2 | E3:8', 'E3:6 | D3:6 | C3:6 | D3:6 | C3:4 D3:2 | E3:6 | C3:4 B2:2 | C3:8', 'E2:6 | B2:6 | A2:6 | D2:6 | F2:6 | E2:6 | D2:4 G2:2 | C2:8'], 60, gap=.14))
 S['7 BREATH - Stille Nacht'] = (1, S['1 WARM - Stille Nacht'][1])
+# one long breath in the bass, the hands barely move: is the bass a carpet?
+S['8 BREATH - Bass-Teppich'] = (1, song([
+ 'C4:8 | C4:8 | Bb3:8 | A3:8 | Ab3:8 | G3:8 | G3:12', 'G3:8 | F3:8 | F3:8 | F3:8 | Eb3:8 | Eb3:4 D3:4 | Eb3:12', 'Eb3:8 | D3:8 | D3:8 | C3:8 | C3:8 | C3:4 B2:4 | C3:12', 'C2:8 | Bb2:8 | G2:8 | F2:8 | Ab2:8 | G2:8 | C2:12'], 72, gap=.12))
 def toccata():
     o = []; t = .1
     def run(txt, d, last=None, octs=(0, -12), v=.9):
