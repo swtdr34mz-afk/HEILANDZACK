@@ -155,9 +155,9 @@ static const float MIX[4][4] = {{31, 36, 43, 48}, {24, 31, 36, 43}, {19, 24, 31,
 struct Organ {
     static constexpr int NP = 420; std::vector<Pipe> p{(size_t)NP}; std::vector<Stop> stops; Church church; float sr = 48000, press = 0, pv = 0, flut = 0, tremPh = 0, trem = 0, tremGo = 0; Rng r; bool held[128] = {}, sus = false, under[128] = {}; int pedal = -1, mix = 0, wantPedal = -1; float since = 0, breathAmt = 0, breathAir = .6f, swellPh = 0, bg = 1, bgTo = 1; std::unique_ptr<pk::Engine> breath; float mixGain = 0, air = 0, slow = 1, noble = 0, nave = 0, t60 = 4, usual[128], lvA = 0, lvB = 0, bassAt = .55f, gA = 1, gB = 1, xl[4] = {}, hpL = 0, hpR = 0, hqL = 0, hqR = 0, swell = 1, sw = 1, dry = .5f, wet = .5f, wOut = 0, touch = .5f, bend = 0; float sl[2] = {};
     void prepare(float s) { sr = s; church.prepare(s); }
-    void speak(const Stop &s, int ix, int key, float v) { Pipe *b = nullptr; for (auto &q : p) if (!q.live) { b = &q; break; } if (!b) { float w = 9; for (auto &q : p) if (!q.on && q.rel < w) { w = q.rel; b = &q; } } if (b) b->start(s, ix, key, sr, v, r, (uint32_t)(ix * 131 + key), p, air * (s.div == 2 ? .5f : 1.f), slow, noble, &church, dry, wet, usual, noble > 0 && s.div < 2 && key == pedal ? 0.f : 1.f, noble > 0 ? s.div == 2 ? bassGain(key) : handGain(key) : 1.f); }
+    void speak(const Stop &s, int ix, int key, float v) { Pipe *b = nullptr; for (auto &q : p) if (!q.live) { b = &q; break; } if (!b) { float w = 9; for (auto &q : p) if (!q.on && q.rel < w) { w = q.rel; b = &q; } } if (b) b->start(s, ix, key, sr, v, r, (uint32_t)(ix * 131 + key), p, air * windKnob * (s.div == 2 ? .5f : 1.f), slow, noble, &church, dry, wet, usual, noble > 0 && s.div < 2 && key == pedal ? 0.f : 1.f, noble > 0 ? s.div == 2 ? bassGain(key) : handGain(key) : 1.f); }
     void shut(int key, bool ped) { for (auto &q : p) if (q.live && q.on && q.key == key && (q.div == 2) == ped) q.stopIt(); }
-    static float bassGain(int key), handGain(int key);
+    static float bassGain(int key), handGain(int key), bassWind(int key); float windKnob = 1, wk = 1, wkTo = 1;   /* WIND on the panel: 0 none, 1 as voiced, 2 a lot */
     int lowestHeld() const { for (int i = 0; i < 128; ++i) if (held[i] || under[i]) return i > 62 ? -1 : i; return -1; }
     void stand(int key) {      /* the pedal steps onto this key (-1: off) */
         if (pedal >= 0) shut(pedal, true); if (breath && pedal >= 0) breath->noteOff(pedal);
@@ -192,7 +192,7 @@ struct Organ {
         float SL[BL] = {}, SR[BL] = {}; for (auto &q : p) if (q.live) { const float dk = noble > 0 && q.div < 2 && q.key == pedal && q.on ? 0.f : 1.f; if (q.div == 1) q.run(SL, SR, sr, pr, bend, tr, dk); else q.run(L, R, sr, pr, bend, tr * .6f, dk); }
         for (int i = 0; i < BL; ++i) { sw += (swell - sw) * .0006f; const float c = .06f + .94f * sw * sw; sl[0] += c * (SL[i] - sl[0]); sl[1] += c * (SR[i] - sl[1]); const float g = .22f + .78f * sw; L[i] += g * sl[0]; R[i] += g * sl[1]; }
         if (breath) {      /* one bass, two halves: the still ground an octave below, and the blown tube with all its air on top */
-            auto &c = breath->s; c.air = breathAir; c.life = .22f; c.vib = 0; c.warm = .5f; c.room = 0; c.spread = .25f; c.volume = .55f; swellPh += BL / sr / 5.2f; if (swellPh > 1) swellPh -= 1; breath->expr = .92f + .05f * std::sin(TAU * swellPh); for (float &x : breath->blown) x = breath->expr;
+            auto &c = breath->s; wkTo = pedal >= 0 ? bassWind(pedal) : wkTo; wk += (wkTo - wk) * .08f; c.air = std::max(-.16f, (breathAir * wk + .167f) * windKnob - .167f); c.life = .22f; c.vib = 0; c.warm = .5f; c.room = 0; c.spread = .25f; c.volume = .55f; swellPh += BL / sr / 5.2f; if (swellPh > 1) swellPh -= 1; breath->expr = .92f + .05f * std::sin(TAU * swellPh); for (float &x : breath->blown) x = breath->expr;
             float a[BL], b[BL]; breath->render(a, b, BL); bgTo = pedal >= 0 ? bassGain(pedal) : bgTo; for (int i = 0; i < BL; ++i) { bg += (bgTo - bg) * .0012f; L[i] += breathAmt * bg * a[i]; R[i] += breathAmt * bg * b[i]; }
         }
         church.run(L, R, BL, dry, wet);
@@ -200,5 +200,6 @@ struct Organ {
     }
 };
 inline float Organ::handGain(int key) { return std::pow(10.f, HAND_DB[std::clamp(key, 36, 96) - 36] / 20); }
+inline float Organ::bassWind(int key) { return WIND_K[std::clamp(key, 24, 63) - 24]; }
 inline float Organ::bassGain(int key) { return std::pow(10.f, BASS_DB[std::clamp(key, 24, 63) - 24] / 20); }
 }
