@@ -79,6 +79,12 @@ jobs:
           cmake --build build-tools --target hz_test
           mkdir -p shots demos
           xvfb-run -a $(find build-tools -name hz_test -type f | head -1) shots
+      - name: the plugin standard's checks
+        run: |
+          rm -rf ~/.config/HEILANDZACK
+          cmake -B build-standard -G Ninja -DCMAKE_BUILD_TYPE=Release -DSWTD_STANDARD=ON -DHZ_FORMATS="VST3;Standalone"
+          cmake --build build-standard --target StandardTest
+          xvfb-run -a $(find build-standard -name 'StandardTest*' -type f -perm -u+x | head -1)
       - uses: actions/upload-artifact@v4
         with:
           name: HEILANDZACK-panel

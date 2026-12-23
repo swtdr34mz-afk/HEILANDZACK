@@ -52,7 +52,7 @@ def knob(x,y,v=0,par=None):
     e.rotation_euler[2]=math.radians(135-270*v); return e
 # ---- the layout (panel units), shared with src/PluginEditor.cpp
 YK=818; PX=lambda i:round(50+1400/13*(i+.5))
-STOPS=['WARM','CHORALE','ANGELS','DEEP','FULL']                      # five drawstops: the sounds
+STOPS=['BREATH','WARM','CHORALE','DEEP','FULL']                      # five drawstops: the sounds
 KN_=[('BASS',5),('SHINE',6),('WIND',7),('TREMULANT',8),('MIX',9),('SIZE',10),('SWELL',11),('VOLUME',12)]
 def ticks(x,y,n=11,m=silver):
     for k in range(n):
@@ -71,7 +71,7 @@ def drawstop(n,on,par):
         P=porc.copy(); P.name='porclit'; nt=P.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(.42,.27,.12,1); g=nt.nodes.new('ShaderNodeTexGradient'); g.gradient_type='SPHERICAL'; tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(2.3,2.3,.0); nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],g.inputs[0])
         rp=nt.nodes.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color=(.80,.16,.015,1); rp.color_ramp.elements[1].color=(1,.47,.09,1); rp.color_ramp.elements[1].position=.75; nt.links.new(g.outputs[0],rp.inputs[0]); nt.links.new(rp.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.95
     link(lathe([(k*.714,z+.29),(k*.708,z+.318),(k*.65,z+.333),(k*.4,z+.345),(.003,z+.348)],P,128),'p',None,(0,0,0),par=par)
-    for t,y,sz,m in ((n,.02,{4:.185,5:.165,6:.142,7:.122}[len(n)],inkm),({'WARM':"8'",'CHORALE':"8' 4'",'ANGELS':"II 8'",'DEEP':"32'",'FULL':"IV 16'"}[n],-.155,.100,red)):
+    for t,y,sz,m in ((n,.02,{4:.205,5:.18,6:.158,7:.138}[len(n)],inkm),({'BREATH':"16' 8'",'WARM':"8'",'CHORALE':"8' 4'",'DEEP':"32'",'FULL':"IV 16'"}[n],-.155,.100,red)):
         o=text(t,750,480,z+.349,sz,'Barlow-Bold',m,sp=1.04); o.parent=par; o.location=(0,y,z+.349)
     for w in (.140,): box(0,w,z+.348,.18,.007,.003,red,0,par=par)
 def panel():
