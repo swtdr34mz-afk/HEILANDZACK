@@ -18,6 +18,11 @@
 
 **Open:** output level (raw peaks up to 4.9, needs a fixed gain and the Guard from PUSTEKUCHEN), swell and tremulant are in the engine but not heard yet, trumpet, 44.1/96 kHz tests, share-alike licence of `pipes.inc` against the plugin's licence.
 
+## Klang Runde 5 (23.12.2026) - wartet auf das Urteil
+- Ursache von Kreischen/Droehnen/Unruhe: die Hallwege wanderten (gehaltene Toene schwankten bis 20 dB), Pfeifen gleicher Tonhoehe schwebten gegeneinander, das Pedal sprang beim Akkordwechsel ueber falsche Toene.
+- BREATH jetzt: stehender Raum (`Church::still`), jede Pfeife im Raum abgestimmt (`Church::answer`, exakt berechnet), gleiche Tonhoehen im Gleichklang, Pedal wartet auf die Haende und liegt in Pausen weiter (`walk`), im Bass blaest zusaetzlich das Rohr aus PUSTEKUCHEN (`dsp/wind/`), Lautstaerke je Taste fuers Ohr: `tools/bass.py BUILDSKRIPT RENDER` -> `dsp/bass.inc`. Nach jeder Aenderung an BREATH neu laufen lassen.
+- WARM unveraendert. Dieselbe Raum-Korrektur koennte auch die anderen Klaenge ruhiger machen (erst nach Freigabe).
+
 ## Panel
 - `tools/design/prospect.py OUT 100 56 night`, `... 100 40 speak` (window; 13 and 10 minutes on two cores), `front.py OUT 100 44 panel`, `100 40 stop`, `100 40 knob` (all 96 turns still to render), `preview.py` puts them together (stills, clip). `pip install bpy OpenEXR opencv-python-headless`. Finished renders: `res/design/`.
 - One pipe per key C2..C7 (C side left, C sharp side right, lowest C in the middle); lower and higher keys light the same note inside that range.
