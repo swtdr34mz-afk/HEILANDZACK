@@ -18,14 +18,16 @@ constexpr int BL = 32, KM = 40;
 struct Stop { int rank; float semis; float gain; float cents; int div; float bright; };   /* semis: 0 = 8', -12 = 16', 12 = 4'; div 0 great, 1 swell, 2 pedal */
 
 struct Pipe {
+    static constexpr int TB = 1024; float tube[TB]; int tl = 0, ti = 0; float blow = 0, puff = 0, tz = 0, gust = 0, dk = 0, dkA = .2f;   /* the wind you hear: it blows through the pipe and takes on its note */
     alignas(32) float re[KM], im[KM], cr[KM], ci[KM], amp[KM], inc[KM], goal[KM], rnd[KM], un[KM];
-    float att[KM][12]; float f = 0, t = 0, late = 0, gl = 0, gr = 0, speed = 1, rel = 0, relA = 0, wind = 0, n1 = 0, n2 = 0, nf = 0, nq = 0, draw = 0, glide = 0, breath = 0; int K = 0, key = -1, stop = -1, div = 0; bool on = false, live = false; Rng r;
-    void start(const Stop &s, int stopIx, int keyNo, float sr, float touch, Rng &g, uint32_t place, const std::vector<Pipe> &all)
+    float att[KM][12]; float f = 0, t = 0, late = 0, gl = 0, gr = 0, speed = 1, rel = 0, relA = 0, wind = 0, lvl = 1, n1 = 0, n2 = 0, nf = 0, nq = 0, draw = 0, glide = 0, breath = 0; int K = 0, key = -1, stop = -1, div = 0; bool on = false, live = false; Rng r;
+    void start(const Stop &s, int stopIx, int keyNo, float sr, float touch, Rng &g, uint32_t place, const std::vector<Pipe> &all, float airy = 0, float slow = 1)
     {
         r.s = g.s * 2654435761u + 77u; g.uni(); if (!r.s) r.s = 1; Rng own; own.s = place * 2654435761u + 12345u; own.uni(); own.uni();   /* what belongs to this pipe for good: always the same */
         const float p = (float)keyNo + s.semis; const Rank &R = RANKS[s.rank]; int b = 0; while (b < R.count - 1 && R.n[b].key < p) ++b; int a = std::max(0, b - 1); if (R.n[b].key < p) a = b;
         float x = a == b ? 0.f : std::clamp((p - R.n[a].key) / (R.n[b].key - R.n[a].key), 0.f, 1.f); const Node &A = R.n[a], &B = R.n[b];
-        f = 440.f * std::exp2((p - 69.f + (s.cents * std::clamp((p - 40.f) / 14.f, s.cents > 2 || s.cents < -2 ? .5f : 0.f, 1.f) + own.bi() * 1.6f * std::clamp((p - 44.f) / 16.f, 0.f, 1.f)) * .01f) / 12.f); K = std::min(KM, (int)(std::min(15500.f, .45f * sr) / f)); if (K < 1 || f < 15.f) { live = on = false; return; }
+        const float beat = s.cents > 2 || s.cents < -2 ? 1731.f * s.cents * .16f * std::pow(440.f * std::exp2((p - 69.f) / 12.f) / 261.f, .30f) / (440.f * std::exp2((p - 69.f) / 12.f)) : s.cents;   /* a celeste is tuned by its beats: about the same everywhere */
+        f = 440.f * std::exp2((p - 69.f + (beat * std::clamp((p - 40.f) / 14.f, 0.f, 1.f) + own.bi() * 1.6f * std::clamp((p - 44.f) / 16.f, 0.f, 1.f)) * .01f) / 12.f); K = std::min(KM, (int)(std::min(15500.f, .45f * sr) / f)); if (K < 1 || f < 30.f) { live = on = false; return; }
         const float dark = s.bright; int top = 0;
         for (int k = 0; k < K; ++k) {
             const float l = std::exp(std::log(A.lev[k] + 1e-5f) * (1 - x) + std::log(B.lev[k] + 1e-5f) * x) * std::pow((float)(k + 1), dark) * (1 + .16f * own.bi());
@@ -39,9 +41,9 @@ struct Pipe {
         const float lv = s.gain * std::pow(2.f, -(p - 60.f) / 12.f * .30f) * (1 + .07f * own.bi());
         /* where it stands: C side left, C sharp side right, the big ones outside */
         const float side = (keyNo & 1) ? 1.f : -1.f, wide = std::clamp((78.f - p) / 60.f, .12f, .75f), pan = side * wide * (s.div == 2 ? .8f : .9f);
-        gl = lv * std::sqrt(.5f * (1 - pan)); gr = lv * std::sqrt(.5f * (1 + pan));
+        lvl = lv; gl = lv * std::sqrt(.5f * (1 - pan)); gr = lv * std::sqrt(.5f * (1 + pan));
         wind = ((1 - x) * A.wind + x * B.wind) * .8f; nf = 2 * std::sin(3.14159f * std::min(.16f, std::clamp((1 - x) * A.tone + x * B.tone, 1.6f * f, 7000.f) / sr)); nq = .9f; n1 = n2 = 0;
-        speed = .8f + .45f * touch; late = (.002f + .012f * r.uni()) * (1.3f - touch) + (s.div == 2 ? .006f : 0); t = -late; rel = 1; relA = 0; glide = (5.f + 5.f * r.uni()) * (own.uni() < .7f ? 1 : -.6f); breath = r.uni() * TAU;
+        speed = (.8f + .45f * touch) * slow; blow = airy * lv * std::pow(2.f, (p - 60.f) / 12.f * .22f) * (.85f + .3f * own.uni()); puff = 0; tz = 0; dk = 0; dkA = 1 - std::exp(-TAU * 1500.f / sr); gust = r.bi(); tl = std::clamp((int)(sr / f), 8, TB - 1); ti = 0; if (blow > 0) std::memset(tube, 0, sizeof(float) * (size_t)tl); late = (.002f + .012f * r.uni()) * (1.3f - touch) + (s.div == 2 ? .006f : 0); t = -late; rel = 1; relA = 0; glide = (5.f + 5.f * r.uni()) * (own.uni() < .7f ? 1 : -.6f); breath = r.uni() * TAU;
         /* neighbours of one pitch pull each other into step, as real pipes do: otherwise chance would make one bass note boom and the next one vanish */
         for (const Pipe &o : all) if (&o != this && o.live && o.on && std::fabs(o.f / f - 1.f) < .0008f) { for (int k = 0; k < std::min({K, o.K, 6}); ++k) { const float n = std::sqrt(o.re[k] * o.re[k] + o.im[k] * o.im[k]) + 1e-9f, w = (.45f + .12f * k) * r.bi() + TAU * f * (float)(k + 1) * (late + std::min(0.f, o.t)), a1 = std::cos(w), b1 = std::sin(w); re[k] = (o.re[k] * a1 - o.im[k] * b1) / n; im[k] = (o.re[k] * b1 + o.im[k] * a1) / n; } break; }
         draw = lv * std::pow(2.f, -(p - 60.f) / 12.f * .5f); key = keyNo; stop = stopIx; div = s.div; on = live = true;
@@ -66,10 +68,13 @@ struct Pipe {
             const float m = 1.5f - .5f * (re[k] * re[k] + im[k] * im[k]); re[k] *= m; im[k] *= m;
         }
         const int K8 = (K + 7) & ~7; const float air = wind * std::min(1.f, ta / .03f) * (1 + 1.8f * std::exp(-ta / .06f)) * (on ? 1 : rel);
+        /* first the wind, then the tone; it never blows quite evenly */
+        gust += dt * (r.bi() * 9.f - gust * 1.6f); const float a0 = puff, want = blow > 0 ? blow / std::max(lvl, 1e-6f) * std::min(1.f, (ta + .012f) / .05f) * (1 + .7f * std::exp(-ta / .16f)) * std::clamp(1 + .22f * gust, .4f, 1.7f) * (on ? 1.f : rel) : 0.f, a1 = puff = want;
         for (int i = 0; i < BL; ++i) {
             float y = 0;
             for (int k = 0; k < K8; ++k) { const float a = re[k] * cr[k] - im[k] * ci[k], b = re[k] * ci[k] + im[k] * cr[k]; re[k] = a; im[k] = b; amp[k] += inc[k]; y += amp[k] * a; }
             const float h = r.bi() * 2.2f - n1 - nq * n2; n2 += nf * h; n1 += nf * n2; y += air * n2;
+            if (blow > 0) { float &q = tube[ti]; tz += .42f * (q - tz); q = n2 + .74f * tz; if (++ti >= tl) ti = 0; y += (a0 + (a1 - a0) * (float)i / BL) * dk; dk += dkA * (q + .5f * n2 - dk); }
             L[i] += y * gl; R[i] += y * gr;
         }
     }
@@ -108,9 +113,9 @@ struct Church {
 static const float MIX[4][4] = {{31, 36, 43, 48}, {24, 31, 36, 43}, {19, 24, 31, 36}, {12, 19, 24, 31}};
 
 struct Organ {
-    static constexpr int NP = 420; std::vector<Pipe> p{(size_t)NP}; std::vector<Stop> stops; Church church; float sr = 48000, press = 0, pv = 0, flut = 0, tremPh = 0, trem = 0, tremGo = 0; Rng r; bool held[128] = {}, sus = false, under[128] = {}; int pedal = -1, mix = 0; float mixGain = 0, swell = 1, sw = 1, dry = .5f, wet = .5f, wOut = 0, touch = .5f, bend = 0; float sl[2] = {};
+    static constexpr int NP = 420; std::vector<Pipe> p{(size_t)NP}; std::vector<Stop> stops; Church church; float sr = 48000, press = 0, pv = 0, flut = 0, tremPh = 0, trem = 0, tremGo = 0; Rng r; bool held[128] = {}, sus = false, under[128] = {}; int pedal = -1, mix = 0; float mixGain = 0, air = 0, slow = 1, hpL = 0, hpR = 0, hqL = 0, hqR = 0, swell = 1, sw = 1, dry = .5f, wet = .5f, wOut = 0, touch = .5f, bend = 0; float sl[2] = {};
     void prepare(float s) { sr = s; church.prepare(s); }
-    void speak(const Stop &s, int ix, int key, float v) { Pipe *b = nullptr; for (auto &q : p) if (!q.live) { b = &q; break; } if (!b) { float w = 9; for (auto &q : p) if (!q.on && q.rel < w) { w = q.rel; b = &q; } } if (b) b->start(s, ix, key, sr, v, r, (uint32_t)(ix * 131 + key), p); }
+    void speak(const Stop &s, int ix, int key, float v) { Pipe *b = nullptr; for (auto &q : p) if (!q.live) { b = &q; break; } if (!b) { float w = 9; for (auto &q : p) if (!q.on && q.rel < w) { w = q.rel; b = &q; } } if (b) b->start(s, ix, key, sr, v, r, (uint32_t)(ix * 131 + key), p, air * (s.div == 2 ? .5f : 1.f), slow); }
     void shut(int key, bool ped) { for (auto &q : p) if (q.live && q.on && q.key == key && (q.div == 2) == ped) q.stopIt(); }
     void feet() { int lowest = -1; for (int i = 0; i < 128; ++i) if (held[i] || under[i]) { lowest = i; break; } if (lowest > 62) lowest = -1; if (lowest == pedal) return; if (pedal >= 0) shut(pedal, true); pedal = lowest; if (pedal >= 0) for (size_t i = 0; i < stops.size(); ++i) if (stops[i].div == 2) speak(stops[i], (int)i, pedal, touch); }
     void on(int k, float v) { touch = v; if (held[k] || under[k]) { shut(k, false); } held[k] = true; under[k] = false; for (size_t i = 0; i < stops.size(); ++i) if (stops[i].div < 2) speak(stops[i], (int)i, k, v);
@@ -119,13 +124,14 @@ struct Organ {
     void pedalSustain(bool d) { sus = d; if (!d) { for (int k = 0; k < 128; ++k) if (under[k]) { under[k] = false; shut(k, false); } feet(); } }
     void block(float *L, float *R) {   /* BL samples */
         std::memset(L, 0, sizeof(float) * BL); std::memset(R, 0, sizeof(float) * BL); const float dt = BL / sr;
-        float need = 0; for (auto &q : p) if (q.live && q.on && q.t > 0) need += q.draw; need *= .0022f; need = need / (1 + 4 * need);
+        float need = 0; for (auto &q : p) if (q.live && q.on && q.t > 0) need += q.draw; need *= .0016f; need = need / (1 + 6 * need);
         /* the bellows: a weight on a spring of air, a little underdamped */
-        pv += dt * (900.f * (-need - press) - 26.f * pv); press += dt * pv; flut += dt * (r.bi() * .05f - flut * 3.f);
+        pv += dt * (900.f * (-need - press) - 46.f * pv); press += dt * pv; flut += dt * (r.bi() * .05f - flut * 3.f);
         tremPh += dt * 5.3f * TAU; if (tremPh > TAU) tremPh -= TAU; trem += (tremGo - trem) * dt * 3; const float tr = trem * std::sin(tremPh), pr = press + flut * .05f;
         float SL[BL] = {}, SR[BL] = {}; for (auto &q : p) if (q.live) { if (q.div == 1) q.run(SL, SR, sr, pr, bend, tr); else q.run(L, R, sr, pr, bend, tr * .6f); }
         for (int i = 0; i < BL; ++i) { sw += (swell - sw) * .0006f; const float c = .06f + .94f * sw * sw; sl[0] += c * (SL[i] - sl[0]); sl[1] += c * (SR[i] - sl[1]); const float g = .22f + .78f * sw; L[i] += g * sl[0]; R[i] += g * sl[1]; }
         church.run(L, R, BL, dry, wet);
+        const float hc = 1 - std::exp(-TAU * 27.f / sr); for (int i = 0; i < BL; ++i) { hpL += hc * (L[i] - hpL); L[i] -= hpL; hpR += hc * (R[i] - hpR); R[i] -= hpR; hqL += hc * (L[i] - hqL); L[i] -= hqL; hqR += hc * (R[i] - hqR); R[i] -= hqR; }   /* no rumble */
     }
 };
 }

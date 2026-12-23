@@ -1,7 +1,8 @@
 # HANDOFF - HEILANDZACK (pipe organ, all computed, no samples)
 
-**State 23.12.2026:** engine and five sounds, listening round 1 sent. Panel designed and rendered (docs/panel.jpg, docs/panel-idle.jpg), sent for approval. No plugin yet.
-**Next:** answers on sound and look, then the plugin (base: PUSTEKUCHEN).
+**State 23.12.2026:** engine with six sounds, panel designed and rendered (docs/panel.jpg, docs/panel-idle.jpg). No plugin yet.
+**Listening round 1:** WARM approved, never change it. CHORALE approved. FULL "like an organ in a church, cool". ANGELS too much of a synthesizer, DEEP rumbled: both rebuilt. New: BREATH, between WARM and PUSTEKUCHEN's ENSEMBLE, slow deep chords with audible air. Round 2 sent (ANGELS, DEEP, BREATH).
+**Next:** answers on round 2 and the look, which sounds stay (the panel has five drawstops, there are six sounds), then the plugin (base: PUSTEKUCHEN).
 
 **Decided:** as simple as NACHTEULE / PUSTEKUCHEN / FLUEGELSCHLAG: one sound, few knobs, no console full of stops. Name fixed. No name of a real organ builder in the plugin or on the homepage. Stop list as inspiration: a South German organ, baroque and romantic, 2 manuals, 32 stops.
 
@@ -9,7 +10,10 @@
 - The pedal plays the lowest held key by itself (up to D4). Sustain pedal works. The wind sags when many pipes speak.
 - Single pipes compared with the recordings: build-up and overtones mostly within a few dB (trumpet less exact).
 
-**Open:** output level (raw peaks up to 4.7, needs a fixed gain and the Guard from PUSTEKUCHEN), swell and tremulant are in the engine but not heard yet, trumpet, 44.1/96 kHz tests, share-alike licence of `pipes.inc` against the plugin's licence.
+- Air: `Sound::air` blows noise through each pipe (`Pipe::tube`). BREATH is matched to ENSEMBLE by measurement: noise in bands 250 Hz..8 kHz within about 6 dB (-40 -36 -29 -32 -42 -51 dB below the tone).
+- Nothing below 30 Hz speaks, a high-pass at 27 Hz stands behind the church.
+
+**Open:** output level (raw peaks up to 4.9, needs a fixed gain and the Guard from PUSTEKUCHEN), swell and tremulant are in the engine but not heard yet, trumpet, 44.1/96 kHz tests, share-alike licence of `pipes.inc` against the plugin's licence.
 
 ## Panel
 - `tools/design/prospect.py OUT 100 56 night`, `... 100 40 speak` (window; 13 and 10 minutes on two cores), `front.py OUT 100 44 panel`, `100 40 stop`, `100 40 knob` (all 96 turns still to render), `preview.py` puts them together (stills, clip). `pip install bpy OpenEXR opencv-python-headless`. Finished renders: `res/design/`.

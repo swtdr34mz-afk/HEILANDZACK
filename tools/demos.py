@@ -25,17 +25,22 @@ S['1 WARM - Stille Nacht'] = (0, song([
  'Bb3:3 F3:3 | Bb3:3 F3:3 | A3:3 C4:3 | Bb3:3 Bb3:3 | Bb3:3 Bb3:3 | Bb3:3 F3:3 | Bb3:3 Bb3:3 | Bb3:3 F3:3 | A3:3 C4:3 | D4:3 Bb3:3 | F3:3 F3:3 | D3:6',
  'Bb2:6 | Bb2:3 Bb1:3 | F2:3 F2:3 | Bb2:3 Bb2:3 | Eb2:3 Eb2:3 | Bb2:3 Bb2:3 | Eb2:3 Eb2:3 | Bb2:3 G2:3 | F2:3 F2:3 | Bb2:3 Bb1:3 | F2:3 F2:3 | Bb1:6'], 66))
 # Es ist ein Ros entsprungen (melody 1599), own simple setting, F
-S['2 CHORALE - Es ist ein Ros'] = (1, song([
+S['2 CHORALE - Es ist ein Ros'] = (2, song([
  'C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 | Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:2 r:1 | C5:2 C5:1 C5:1 D5:1 C5:1 C5:2 A4:2 | Bb4:2 A4:1 G4:2 F4:2 E4:1 F4:4',
  'A4:2 G4:1 F4:1 F4:1 F4:1 E4:2 D4:2 | D4:2 C4:1 D4:2 D4:2 C4:1 C4:2 r:1 | A4:2 G4:1 F4:1 F4:1 F4:1 E4:2 D4:2 | D4:2 C4:1 D4:2 D4:2 C4:1 C4:4',
  'F4:2 E4:1 C4:1 Bb3:1 A3:1 G3:2 F3:2 | F3:2 F3:1 Bb3:2 A3:2 G3:1 A3:2 r:1 | F4:2 E4:1 C4:1 Bb3:1 A3:1 G3:2 F3:2 | F3:2 F3:1 Bb3:2 A3:2 G3:1 A3:4',
  'F3:2 C3:1 A2:1 Bb2:1 F2:1 C3:2 D3:2 | Bb2:2 F2:1 G2:2 D2:2 C2:1 F2:2 r:1 | F3:2 C3:1 A2:1 Bb2:1 F2:1 C3:2 D3:2 | Bb2:2 F2:1 G2:2 D2:2 C2:1 F2:4'], 92, gap=.07))
-S['3 ANGELS - Schwebung'] = (2, song([
- 'A4:4 G4:4 | F4:4 E4:4 | D5:4 C5:4 | B4:4 C5:4 | E5:4 D5:4 | C5:4 A4:4 | B4:4 G#4:4 | A4:8', 'E4:4 D4:4 | C4:4 C4:4 | F4:4 E4:4 | D4:4 E4:4 | G4:4 F4:4 | E4:4 F4:4 | E4:4 E4:4 | E4:8',
- 'C4:4 B3:4 | A3:4 G3:4 | A3:4 G3:4 | G3:4 G3:4 | C4:4 A3:4 | A3:4 D4:4 | B3:4 B3:4 | C4:8', 'A2:4 G2:4 | F2:4 C2:4 | D2:4 E2:4 | G2:4 C2:4 | C2:4 D2:4 | A2:4 D2:4 | E2:4 E2:4 | A2:8'], 76, gap=-.06))
-S['4 DEEP - Gewoelbe'] = (3, song([
- 'r:8 | D3:8 | F3:8 | E3:4 D3:4 | A3:8 | Bb3:8 | A3:4 G3:4 | F3:4 E3:4 | D3:10', 'r:8 | A2:8 | D3:8 | C3:4 A2:4 | F3:8 | F3:8 | E3:4 E3:4 | D3:4 C#3:4 | A2:10',
- 'D2:8 | D2:8 | Bb1:8 | A1:8 | D2:8 | G1:8 | C2:8 | A1:8 | D2:10'], 76, gap=-.05))
+S['3 ANGELS'] = (3, song([
+ 'E4:4 D4:4 | C4:4 B3:4 | F4:4 E4:4 | D4:4 E4:4 | G4:4 F4:4 | E4:4 D4:4 | C4:4 B3:4 | A3:8', 'C4:4 B3:4 | A3:4 G3:4 | C4:4 C4:4 | B3:4 C4:4 | C4:4 C4:4 | A3:4 A3:4 | A3:4 G#3:4 | E3:8',
+ 'A3:4 G3:4 | F3:4 E3:4 | A3:4 G3:4 | G3:4 G3:4 | E3:4 A3:4 | E3:4 F3:4 | E3:4 E3:4 | C3:8', 'A2:4 G2:4 | F2:4 E2:4 | D2:4 C2:4 | G2:4 C2:4 | C2:4 F2:4 | A2:4 D2:4 | E2:4 E2:4 | A2:8'], 72, gap=.10))
+S['4 DEEP'] = (4, song([
+ 'D4:4 C4:4 | Bb3:4 A3:4 | G3:4 F3:4 | E3:8 | A3:4 Bb3:4 | C4:4 D4:4 | E4:4 C#4:4 | D4:8', 'A3:4 A3:4 | F3:4 F3:4 | D3:4 D3:4 | C#3:8 | F3:4 F3:4 | G3:4 A3:4 | Bb3:4 A3:4 | A3:8',
+ 'F3:4 E3:4 | D3:4 C3:4 | Bb2:4 A2:4 | A2:8 | D3:4 D3:4 | E3:4 F3:4 | G3:4 E3:4 | F#3:8', 'D2:4 A2:4 | Bb2:4 F2:4 | G2:4 D2:4 | A2:8 | D2:4 Bb2:4 | C2:4 F2:4 | G2:4 A2:4 | D2:8'], 66, gap=.10))
+# slow, deep chords, nothing else: what was heard in the church
+S['6 BREATH - tiefe Akkorde'] = (1, song([
+ 'E4:6 | D4:6 | C4:6 | D4:6 | F4:6 | E4:6 | D4:6 | E4:8', 'B3:6 | B3:6 | A3:6 | A3:6 | A3:6 | B3:6 | A3:4 G3:2 | G3:8',
+ 'G3:6 | F#3:6 | E3:6 | F#3:6 | D3:6 | G3:6 | F#3:4 D3:2 | E3:8', 'E3:6 | D3:6 | C3:6 | D3:6 | C3:4 D3:2 | E3:6 | C3:4 B2:2 | C3:8', 'E2:6 | B2:6 | A2:6 | D2:6 | F2:6 | E2:6 | D2:4 G2:2 | C2:8'], 60, gap=.14))
+S['7 BREATH - Stille Nacht'] = (1, S['1 WARM - Stille Nacht'][1])
 def toccata():
     o = []; t = .1
     def run(txt, d, last=None, octs=(0, -12), v=.9):
@@ -56,8 +61,10 @@ def toccata():
         for a in ch: o.append((t + random.uniform(0, .012), d - .05, n(a), .9))
         t += d
     return o
-S['5 FULL - Toccata'] = (4, toccata())
+S['5 FULL - Toccata'] = (5, toccata())
+only = sys.argv[3:]
 for name, (i, ev) in S.items():
+    if only and name[0] not in only: continue
     ev.sort(); nxt = {}
     for j in range(len(ev) - 1, -1, -1):   # a key must come up before it can go down again
         t, l, k, v = ev[j]; ev[j] = (t, max(.05, min(l, nxt.get(k, 1e9) - t - .07)), k, v); nxt[k] = t
