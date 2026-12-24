@@ -1,0 +1,43 @@
+/* The offline manual of HEILANDZACK. */
+#pragma once
+#include "SwtdHelp.h"
+
+static const swtd::ManLine kManual[] = {
+    { 'P', "A church organ you don't need a diploma for. Five drawstops, eight knobs, a church at night. Every pipe is calculated while you play, wind included. No samples.", "" },
+    { 'H', "A sound in 10 seconds", "" },
+    { 'R', "STEP 1 Load it", "Put HEILANDZACK on an instrument track. It's under the maker swtdr34mz." },
+    { 'R', "STEP 2 Hold a low chord", "Slowly. Left hand low, right hand calm. That's it, you're in church." },
+    { 'R', "STEP 3 Pull another stop", "Click one of the five porcelain knobs, even while you hold the chord. The old pipes ring out, the new ones take over." },
+    { 'H', "The panel, section by section", "" },
+    { 'S', "The church", "" },
+    { 'R', "The pipes", "Sixty-one, one for every key from C2 to C7. They light up at the mouth while they speak. Click one to hear it." },
+    { 'R', "THE DISPLAY", "The sound's name. Click it for the whole list. While you turn a knob it shows the value." },
+    { 'R', "SAVE", "Type a name, press Enter: the sound is yours and stays through every update." },
+    { 'R', "? AND THE CUP", "This manual and the tooltips; a coffee for the maker." },
+    { 'S', "Stops", "" },
+    { 'R', "BREATH", "A carpet of bass and air under calm, dark flutes. Made for slow, deep chords." },
+    { 'R', "WARM", "Soft flutes and stopped pipes. Round, quiet, close." },
+    { 'R', "CHORALE", "Principals, the voice an organ is known for. Clear enough to sing to." },
+    { 'R', "DEEP", "Big, low pipes under soft flutes. For low, long notes." },
+    { 'R', "FULL", "All of it, trumpets and mixture included. Mind the neighbours." },
+    { 'S', "Pipes", "" },
+    { 'R', "BASS", "The lowest key you hold, up to D4, plays the pedal by itself. No feet needed. The knob makes it louder or softer." },
+    { 'R', "SHINE", "Dark to the left, bright to the right." },
+    { 'R', "WIND", "How much air you hear, most of all in the bass. The mod wheel adds more while you play." },
+    { 'R', "TREMULANT", "Shakes the wind like a real tremulant. The bass stays calm." },
+    { 'S', "Church", "" },
+    { 'R', "MIX", "How much of the church you hear." },
+    { 'R', "SIZE", "From a chapel to a cathedral." },
+    { 'S', "Out", "" },
+    { 'R', "SWELL", "The box around the pipes: closed is softer and darker. The expression pedal moves it too." },
+    { 'R', "VOLUME", "What goes out. It is not part of a sound." },
+    { 'H', "Good to know", "" },
+    { 'R', "Velocity", "An organ doesn't care how hard you hit it. Neither does this one." },
+    { 'R', "Sustain pedal", "Works. A real organ has none. Don't tell anyone." },
+    { 'S', "The engine", "" },
+    { 'R', "The pipes", "Up to 40 overtones each, with the attack, unrest and wind measured on real pipes" },
+    { 'R', "The church", "In BREATH every single pipe is voiced in it, as an organ builder does" },
+    { 'R', "Method", "No samples" },
+    { 'P', "HEILANDZACK by swtdr34mz. The pipes were measured on free recordings from the GrandOrgue community; the credits are in the README.", "" },
+    { 0, nullptr, nullptr }
+};
