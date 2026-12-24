@@ -34,6 +34,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "Good to know", "" },
     { 'R', "Velocity", "An organ doesn't care how hard you hit it. Neither does this one." },
     { 'R', "Sustain pedal", "Works. A real organ has none. Don't tell anyone." },
+    { 'R', "MTS-ESP", "Plays in the scale of M1CR0 or any other MTS-ESP master in your project. Nothing to switch on, held notes follow." },
     { 'S', "The engine", "" },
     { 'R', "The pipes", "Up to 40 overtones each, with the attack, unrest and wind measured on real pipes" },
     { 'R', "The church", "In BREATH every single pipe is voiced in it, as an organ builder does" },
