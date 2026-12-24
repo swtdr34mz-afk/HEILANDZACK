@@ -37,7 +37,7 @@ HeilandzackProcessor::HeilandzackProcessor()
 bool HeilandzackProcessor::isBusesLayoutSupported(const BusesLayout &l) const { auto o = l.getMainOutputChannelSet(); return o == juce::AudioChannelSet::mono() || o == juce::AudioChannelSet::stereo(); }
 void HeilandzackProcessor::prepareToPlay(double sr, int)
 {
-    for (int i = 0; i < NSOUNDS; i++) { auto &o = organ[i]; o = hz::Organ(); o.prepare((float)sr); hz::choose(o, registration(i)); rings[i] = 0; sizeNow[i] = mixNow[i] = -1; }
+    for (int i = 0; i < NSOUNDS; i++) { auto &o = organ[i]; o = hz::Organ(); o.tuned = tuning.semis; o.prepare((float)sr); hz::choose(o, registration(i)); rings[i] = 0; sizeNow[i] = mixNow[i] = -1; }
     guard.prepare((float)sr, NET); std::fill(std::begin(down), std::end(down), false); std::fill(std::begin(waits), std::end(waits), false); for (auto &l : lit) l = 0;
     pedal = false; wheel = bend = 0; cc11 = cc2 = 1; played = -1; at = hz::BL; now = juce::roundToInt(value(SOUND)); vol = volS = juce::Decibels::decibelsToGain(value(VOL), -30.f); setLatencySamples((int)(sr * .002));
 }
@@ -64,7 +64,7 @@ void HeilandzackProcessor::off(int n) { if (!down[n]) return; down[n] = false; w
 void HeilandzackProcessor::silence() { std::fill(std::begin(down), std::end(down), false); std::fill(std::begin(waits), std::end(waits), false); pedal = false; for (auto &o : organ) { o.pedalSustain(false); for (int n = 0; n < 128; n++) o.off(n); } }
 void HeilandzackProcessor::handle(const juce::MidiMessage &m)
 {
-    if (m.isNoteOn()) on(m.getNoteNumber(), m.getFloatVelocity());
+    if (m.isNoteOn()) { if (!tuning.skips(m.getNoteNumber())) on(m.getNoteNumber(), m.getFloatVelocity()); }
     else if (m.isNoteOff()) off(m.getNoteNumber());
     else if (m.isPitchWheel()) bend = 2.f * (float)(m.getPitchWheelValue() - 8192) / 8192.f;
     else if (m.isAllNotesOff() || m.isAllSoundOff()) silence();
@@ -90,6 +90,7 @@ void HeilandzackProcessor::fill()
 void HeilandzackProcessor::processBlock(juce::AudioBuffer<float> &buf, juce::MidiBuffer &midi)
 {
     juce::ScopedNoDenormals nd; const int n = buf.getNumSamples(), chans = buf.getNumChannels(); if (organ[0].stops.empty()) { buf.clear(); return; }
+    tuning.update();
     int pos = 0; auto out = [&](int to) { while (pos < to) { if (at >= hz::BL) fill(); const int k = juce::jmin(to - pos, hz::BL - at);
         if (chans >= 2) { buf.copyFrom(0, pos, fl + at, k); buf.copyFrom(1, pos, fr + at, k); } else if (chans == 1) for (int i = 0; i < k; i++) buf.setSample(0, pos + i, .5f * (fl[at + i] + fr[at + i]));
         at += k; pos += k; } };

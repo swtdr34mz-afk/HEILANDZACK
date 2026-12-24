@@ -15,3 +15,5 @@
 **Pictures:** `tools/design/prospect.py OUT 100 56 night`, `... 100 40 speak`, `front.py OUT 100 44 panel`, `100 40 stop`, `100 40 knob` (96 turns, 20 min), then `assets.py OUT res/gui`. `pip install bpy OpenEXR opencv-python-headless`. Big renders are in `res/design/` (knobs only as the finished sheet).
 
 **Open:** licence of `dsp/pipes.inc` (share-alike recordings, credits in the README), trumpet less exact than the other pipes.
+
+- MTS-ESP (24.12.2026): `swtd::Tuning tuning` in the processor, the engines read `tuned[key]` in semitones all the time. Check: target `TuningTest` (`-DSWTD_STANDARD=ON`, needs /usr/local/lib/libMTS.so, see build.yml). Not checked by hand: M1CR0 and this plugin together in a DAW.

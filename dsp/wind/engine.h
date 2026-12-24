@@ -19,7 +19,7 @@ struct Player {
     int tick = 0, ch = 1; uint32_t age = 0;
 };
 struct Engine {
-    Settings s; Player v[NV]; Reverb rev; float sr = 48000; uint32_t clock = 0; float expr = 1; float blown[17], bend[17]{}, bendAll = 0; /* breath and bend of each finger (MPE channels 2-16) */ int still = 0; bool clean = false;
+    Settings s; Player v[NV]; Reverb rev; float sr = 48000; uint32_t clock = 0; float expr = 1; float blown[17], bend[17]{}, bendAll = 0; const float *tuned = nullptr; /* the scale of the session (MTS-ESP), semitones for each key; breath and bend of each finger (MPE channels 2-16) */ int still = 0; bool clean = false;
     int c = 0; float dL[96]{}, dR[96]{}, h[47]; int dw = 0; Guard guard;
     void prepare(float rate) {
         for (float &x : blown) x = 1;
@@ -47,7 +47,7 @@ struct Engine {
         } }
     void noteOff(int key, int inst = -1) { for (auto &p : v) if (p.on && p.gate && p.key == key && (inst < 0 || p.inst == inst)) { p.gate = false; p.tRel = 0; } }
     void step(Player &p, bool first) {
-        const float dt = CR / (sr * 2); const bool reed = p.w.t.reed; const float key = clampf((float)p.key + bendAll + (p.ch > 1 ? bend[p.ch] : 0.f), 24, 96); float f = mtof(key);
+        const float dt = CR / (sr * 2); const bool reed = p.w.t.reed; const float key = clampf((float)p.key + (tuned ? tuned[p.key & 127] : 0.f) + bendAll + (p.ch > 1 ? bend[p.ch] : 0.f), 24, 96); float f = mtof(key);
         if (p.late > 0) { p.late -= dt; if (p.late > 0) return; }
         p.t += dt;
         /* breath: low notes need longer to speak; a soft start swells, a tongued one bursts */

@@ -5,6 +5,7 @@
 #include <atomic>
 #include "sounds.h"
 #include "SwtdMidiLearn.h"
+#include "SwtdTuning.h"
 
 namespace hzp {
 enum Param { SOUND, BASS, SHINE, WIND, TREM, MIX, SIZE, SWELL, VOL, NPARAM };
@@ -69,6 +70,7 @@ private:
     void handle(const juce::MidiMessage &);
     void on(int note, float vel); void off(int note); void silence(); void change(int sound); void controls(); void fill();
     /* one organ for every drawstop: while the new one speaks the old one rings on in its church. an organ that is silent is not computed */
+    swtd::Tuning tuning;                                                /* M1CR0 or another MTS-ESP master sets the scale */
     hz::Organ organ[hzp::NSOUNDS]; float rings[hzp::NSOUNDS] {}, sizeNow[hzp::NSOUNDS] {}, mixNow[hzp::NSOUNDS] {}; int now = 0; pk::Guard guard;
     bool down[128] {}, pedal = false, waits[128] {}; float wheel = 0, cc11 = 1, cc2 = 1, bend = 0, vol = 1, volS = 1; int played = -1; std::atomic<int> finger { -1 };
     float fl[hz::BL] {}, fr[hz::BL] {}; int at = hz::BL;
