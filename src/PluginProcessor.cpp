@@ -70,7 +70,8 @@ void HeilandzackProcessor::handle(const juce::MidiMessage &m)
     else if (m.isAllNotesOff() || m.isAllSoundOff()) silence();
     else if (m.isController()) { const float x = (float)m.getControllerValue() / 127.f; switch (m.getControllerNumber()) {
         case 1: wheel = x; break; case 2: cc2 = x; break; case 11: cc11 = x; break;
-        case 64: pedal = x >= .5f; organ[now].pedalSustain(pedal); if (!pedal) std::fill(std::begin(waits), std::end(waits), false); break; default: break; } }
+        case 121:   /* all controllers back: the pedal is up */
+        case 64: pedal = m.getControllerNumber() == 64 && x >= .5f; organ[now].pedalSustain(pedal); if (!pedal) std::fill(std::begin(waits), std::end(waits), false); break; default: break; } }
 }
 /* the next 32 samples */
 void HeilandzackProcessor::fill()
