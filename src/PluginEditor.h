@@ -3,6 +3,7 @@
 /* A church at night: sixty-one pipes that light up at the mouth while they speak, candles, dust in the breath; below it the
  * front with five drawstops and eight knobs. All parts are rendered 3D models (tools/design), this code only moves and lights them. */
 #pragma once
+#include "../common/SwtdPicture.h"
 #include "PluginProcessor.h"
 #include "Pictures.h"
 #include "SwtdKofi.h"
@@ -117,5 +118,6 @@ private:
     std::unique_ptr<swtd::Tips> tips; std::unique_ptr<swtd::ValueEntry> values; std::unique_ptr<welcome::Card> card;
     double wanted() const;
     HeilandzackProcessor &proc; bool ready = false; double nearBefore = 0;
+    swtd::SoftWindow softWindow { *this };      /* Windows: drawn in software (SwtdPicture.h) */
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(HeilandzackEditor)
 };
